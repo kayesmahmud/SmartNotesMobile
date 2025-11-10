@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "SmartNotes",
+    "slug": "smartnotes-mobile",
+    "owner": "slashhour",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#3B82F6",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartnotes.mobile"
+    },
+    "android": {
+      "package": "com.smartnotes.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#3B82F6"
+      }
+    },
+    "plugins": [
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b121f537-dfc8-4781-8fb1-61ddaa6c7a0d"
+      }
+    }
+  }
+}
