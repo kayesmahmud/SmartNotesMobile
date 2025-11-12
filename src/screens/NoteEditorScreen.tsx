@@ -8,7 +8,7 @@ import {
   Platform,
   Text,
   TouchableOpacity,
-} from 'react';
+} from 'react-native';
 import {
   IconButton,
   Menu,
@@ -19,7 +19,7 @@ import {
 } from 'react-native-paper';
 import {useRoute, useNavigation} from '@react-navigation/native';
 import {DatabaseService} from '../database/DatabaseService';
-import {Note} from '../database/entities/Note.entity';
+import type {Note} from '../database/DatabaseService';
 import {
   NOTE_COLORS,
   PRIORITY_COLORS,
@@ -30,7 +30,7 @@ import {
 
 export const NoteEditorScreen = () => {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const {mode, noteId} = route.params as {mode: 'create' | 'edit'; noteId?: string};
 
   const [title, setTitle] = useState('');
@@ -86,7 +86,7 @@ export const NoteEditorScreen = () => {
       if (note) {
         setTitle(note.title);
         setContent(note.content);
-        setColor(note.color as NoteColor);
+        setColor(note.color);
         setPriority(note.priority);
         setCategory(note.category);
         setTags(note.tags || []);

@@ -1,15 +1,16 @@
 import * as SQLite from 'expo-sqlite';
+import {NoteColor, PriorityLevel} from '../types';
 
 export interface Note {
   id: string;
   title: string;
   content: string;
   contentPlain: string;
-  color: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  color: NoteColor;
+  priority: PriorityLevel;
   category: string;
   folderId?: string;
-  tags?: string;
+  tags?: string[];
   isFavorite: number;
   isArchived: number;
   wordCount: number;
@@ -21,7 +22,7 @@ export interface Note {
 export interface Folder {
   id: string;
   name: string;
-  color: string;
+  color: NoteColor;
   sortOrder: number;
   parentId?: string;
   noteCount: number;
@@ -56,7 +57,7 @@ export interface BackupHistory {
 export interface NoteFilters {
   folderId?: string;
   category?: string;
-  priority?: string;
+  priority?: PriorityLevel;
   isArchived?: boolean;
   isFavorite?: boolean;
 }
@@ -178,7 +179,7 @@ export class DatabaseService {
         noteData.priority || 'medium',
         noteData.category || 'general',
         noteData.folderId || null,
-        noteData.tags ? JSON.stringify(noteData.tags) : null,
+        this.serializeTags(noteData.tags),
         wordCount,
         now,
         now,
@@ -218,7 +219,7 @@ export class DatabaseService {
     query += ' ORDER BY updatedAt DESC';
 
     const result = await this.db.getAllAsync(query, params);
-    return result as Note[];
+    return result.map(row => this.mapNote(row));
   }
 
   async getNoteById(id: string): Promise<Note | null> {
@@ -228,7 +229,7 @@ export class DatabaseService {
       'SELECT * FROM notes WHERE id = ?',
       [id]
     );
-    return result as Note | null;
+    return result ? this.mapNote(result) : null;
   }
 
   async searchNotes(searchTerm: string): Promise<Note[]> {
@@ -241,7 +242,7 @@ export class DatabaseService {
        ORDER BY updatedAt DESC`,
       [`%${searchTerm}%`, `%${searchTerm}%`, `%${searchTerm}%`]
     );
-    return result as Note[];
+    return result.map(row => this.mapNote(row));
   }
 
   async updateNote(id: string, updates: Partial<Note>): Promise<Note | null> {
@@ -280,7 +281,7 @@ export class DatabaseService {
     }
     if (updates.tags !== undefined) {
       sets.push('tags = ?');
-      params.push(JSON.stringify(updates.tags));
+      params.push(this.serializeTags(updates.tags));
     }
 
     sets.push('updatedAt = ?');
@@ -504,7 +505,7 @@ export class DatabaseService {
         await this.db.runAsync(
           `INSERT INTO notes (id, title, content, contentPlain, color, priority, category, folderId, tags, isFavorite, isArchived, wordCount, createdAt, updatedAt, deletedAt)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [note.id, note.title, note.content, note.contentPlain, note.color, note.priority, note.category, note.folderId, note.tags, note.isFavorite, note.isArchived, note.wordCount, note.createdAt, note.updatedAt, note.deletedAt]
+          [note.id, note.title, note.content, note.contentPlain, note.color, note.priority, note.category, note.folderId, this.serializeTags(note.tags), note.isFavorite, note.isArchived, note.wordCount, note.createdAt, note.updatedAt, note.deletedAt]
         );
       }
     }
@@ -556,6 +557,53 @@ export class DatabaseService {
 
   private generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
+  }
+
+  private mapNote(row: any): Note {
+    let tags: string[] = [];
+    const rawTags = row.tags;
+
+    if (rawTags !== null && rawTags !== undefined) {
+      if (Array.isArray(rawTags)) {
+        tags = rawTags;
+      } else if (typeof rawTags === 'string') {
+        try {
+          const parsed = JSON.parse(rawTags);
+          if (Array.isArray(parsed)) {
+            tags = parsed;
+          } else if (parsed) {
+            tags = [String(parsed)];
+          }
+        } catch {
+          tags = rawTags
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(tag => tag.length > 0);
+        }
+      }
+    }
+
+    return {...row, tags};
+  }
+
+  private serializeTags(tags?: string[] | string | null): string | null {
+    if (!tags) {
+      return null;
+    }
+
+    if (typeof tags === 'string') {
+      return tags;
+    }
+
+    if (Array.isArray(tags) && tags.length === 0) {
+      return null;
+    }
+
+    try {
+      return JSON.stringify(tags);
+    } catch {
+      return null;
+    }
   }
 
   private stripHtml(html: string): string {

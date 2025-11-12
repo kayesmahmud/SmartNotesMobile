@@ -2,9 +2,9 @@ import React, {useState, useCallback} from 'react';
 import {View, FlatList, StyleSheet, Text, TouchableOpacity} from 'react-native';
 import {FAB, IconButton, Portal, Modal, TextInput, Button} from 'react-native-paper';
 import {useFocusEffect} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {DatabaseService} from '../database/DatabaseService';
-import {Folder} from '../database/entities/Folder.entity';
+import type {Folder} from '../database/DatabaseService';
 import {NOTE_COLORS, NoteColor} from '../types';
 
 export const FoldersScreen = () => {
@@ -57,10 +57,10 @@ export const FoldersScreen = () => {
     <View
       style={[
         styles.folderCard,
-        {borderLeftColor: NOTE_COLORS[folder.color as NoteColor], borderLeftWidth: 4},
+        {borderLeftColor: NOTE_COLORS[folder.color], borderLeftWidth: 4},
       ]}>
       <View style={styles.folderInfo}>
-        <Icon name="folder" size={32} color={NOTE_COLORS[folder.color as NoteColor]} />
+            <MaterialCommunityIcons name="folder" size={32} color={NOTE_COLORS[folder.color]} />
         <View style={styles.folderDetails}>
           <Text style={styles.folderName}>{folder.name}</Text>
           <Text style={styles.folderCount}>{folder.noteCount} notes</Text>
@@ -86,7 +86,7 @@ export const FoldersScreen = () => {
 
       {folders.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Icon name="folder-outline" size={80} color="#D1D5DB" />
+          <MaterialCommunityIcons name="folder-outline" size={80} color="#D1D5DB" />
           <Text style={styles.emptyText}>No folders yet</Text>
           <Text style={styles.emptySubtext}>
             Create folders to organize your notes

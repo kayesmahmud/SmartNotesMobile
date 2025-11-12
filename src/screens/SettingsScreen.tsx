@@ -3,7 +3,7 @@ import {View, StyleSheet, ScrollView, Text} from 'react-native';
 import {List, Switch, Divider, Button} from 'react-native-paper';
 import {useNavigation} from '@react-navigation/native';
 import {DatabaseService} from '../database/DatabaseService';
-import {Settings} from '../database/entities/Settings.entity';
+import type {Settings} from '../database/DatabaseService';
 import {useThemeStore} from '../store/themeStore';
 
 export const SettingsScreen = () => {

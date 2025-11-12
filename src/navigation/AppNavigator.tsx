@@ -1,7 +1,7 @@
 import React from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createStackNavigator} from '@react-navigation/stack';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 
 // Screens
 import {HomeScreen} from '../screens/HomeScreen';
@@ -28,7 +28,7 @@ const HomeTabs = () => {
         options={{
           tabBarLabel: 'Notes',
           tabBarIcon: ({color, size}) => (
-            <Icon name="note-text" size={size} color={color} />
+            <MaterialCommunityIcons name="note-text" size={size} color={color} />
           ),
         }}
       />
@@ -38,7 +38,7 @@ const HomeTabs = () => {
         options={{
           tabBarLabel: 'Folders',
           tabBarIcon: ({color, size}) => (
-            <Icon name="folder" size={size} color={color} />
+            <MaterialCommunityIcons name="folder" size={size} color={color} />
           ),
         }}
       />
@@ -48,7 +48,7 @@ const HomeTabs = () => {
         options={{
           tabBarLabel: 'Search',
           tabBarIcon: ({color, size}) => (
-            <Icon name="magnify" size={size} color={color} />
+            <MaterialCommunityIcons name="magnify" size={size} color={color} />
           ),
         }}
       />
@@ -58,7 +58,7 @@ const HomeTabs = () => {
         options={{
           tabBarLabel: 'Settings',
           tabBarIcon: ({color, size}) => (
-            <Icon name="cog" size={size} color={color} />
+            <MaterialCommunityIcons name="cog" size={size} color={color} />
           ),
         }}
       />

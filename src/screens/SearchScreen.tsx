@@ -2,13 +2,13 @@ import React, {useState} from 'react';
 import {View, FlatList, StyleSheet, Text, TouchableOpacity} from 'react-native';
 import {Searchbar} from 'react-native-paper';
 import {useNavigation} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {DatabaseService} from '../database/DatabaseService';
-import {Note} from '../database/entities/Note.entity';
-import {NOTE_COLORS, PRIORITY_COLORS, PriorityLevel, NoteColor} from '../types';
+import type {Note} from '../database/DatabaseService';
+import {NOTE_COLORS, PRIORITY_COLORS} from '../types';
 
 export const SearchScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Note[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -45,7 +45,7 @@ export const SearchScreen = () => {
   };
 
   const renderSearchResult = ({item: note}: {item: Note}) => {
-    const noteColor = NOTE_COLORS[note.color as NoteColor];
+    const noteColor = NOTE_COLORS[note.color];
     const priorityColor = PRIORITY_COLORS[note.priority];
 
     return (
@@ -59,7 +59,7 @@ export const SearchScreen = () => {
           <Text style={styles.resultTitle} numberOfLines={1}>
             {note.title || 'Untitled Note'}
           </Text>
-          <Icon
+          <MaterialCommunityIcons
             name="flag"
             size={16}
             color={priorityColor}
@@ -97,7 +97,7 @@ export const SearchScreen = () => {
 
       {searchQuery.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Icon name="magnify" size={80} color="#D1D5DB" />
+          <MaterialCommunityIcons name="magnify" size={80} color="#D1D5DB" />
           <Text style={styles.emptyText}>Search your notes</Text>
           <Text style={styles.emptySubtext}>
             Type to search by title, content, or tags
@@ -105,7 +105,7 @@ export const SearchScreen = () => {
         </View>
       ) : searchResults.length === 0 && !isSearching ? (
         <View style={styles.emptyContainer}>
-          <Icon name="file-search-outline" size={80} color="#D1D5DB" />
+          <MaterialCommunityIcons name="file-search-outline" size={80} color="#D1D5DB" />
           <Text style={styles.emptyText}>No results found</Text>
           <Text style={styles.emptySubtext}>
             Try different keywords

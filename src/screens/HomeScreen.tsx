@@ -7,15 +7,47 @@ import {
   Text,
   RefreshControl,
 } from 'react-native';
-import {FAB, Searchbar, Chip, Card, IconButton} from 'react-native-paper';
+import {FAB, Searchbar, Chip, IconButton} from 'react-native-paper';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {DatabaseService} from '../database/DatabaseService';
-import {Note} from '../database/entities/Note.entity';
+import type {Note} from '../database/DatabaseService';
 import {NOTE_COLORS, PRIORITY_COLORS, PriorityLevel} from '../types';
 
+const normalizeTags = (tags: unknown): string[] => {
+  if (!tags) {
+    return [];
+  }
+
+  if (Array.isArray(tags)) {
+    return tags
+      .map(tag => (typeof tag === 'string' ? tag.trim() : ''))
+      .filter(Boolean);
+  }
+
+  if (typeof tags === 'string') {
+    try {
+      const parsed = JSON.parse(tags);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .map(tag => (typeof tag === 'string' ? tag.trim() : ''))
+          .filter(Boolean);
+      }
+    } catch {
+      // Fall through to comma-separated parsing
+    }
+
+    return tags
+      .split(',')
+      .map(tag => tag.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 export const HomeScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [notes, setNotes] = useState<Note[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<'all' | 'favorite' | 'archived'>('all');
@@ -78,6 +110,7 @@ export const HomeScreen = () => {
   const renderNoteCard = ({item: note}: {item: Note}) => {
     const priorityColor = PRIORITY_COLORS[note.priority];
     const noteColor = NOTE_COLORS[note.color];
+    const tags = normalizeTags(note.tags);
 
     return (
       <TouchableOpacity
@@ -89,7 +122,7 @@ export const HomeScreen = () => {
               {note.title || 'Untitled Note'}
             </Text>
             {note.isFavorite === 1 && (
-              <Icon name="star" size={16} color="#EAB308" />
+              <MaterialCommunityIcons name="star" size={16} color="#EAB308" />
             )}
           </View>
           <IconButton
@@ -106,11 +139,11 @@ export const HomeScreen = () => {
 
         <View style={styles.noteFooter}>
           <View style={styles.noteMetadata}>
-            <Icon
-              name={getPriorityIcon(note.priority)}
-              size={16}
-              color={priorityColor}
-            />
+          <MaterialCommunityIcons
+            name={getPriorityIcon(note.priority)}
+            size={16}
+            color={priorityColor}
+          />
             <Text style={styles.noteMetadataText}>{note.category}</Text>
             <Text style={styles.noteMetadataText}>•</Text>
             <Text style={styles.noteMetadataText}>{note.wordCount} words</Text>
@@ -120,9 +153,9 @@ export const HomeScreen = () => {
           </Text>
         </View>
 
-        {note.tags && note.tags.length > 0 && (
+        {tags.length > 0 && (
           <View style={styles.tagContainer}>
-            {note.tags.slice(0, 3).map((tag, index) => (
+            {tags.slice(0, 3).map((tag, index) => (
               <Chip key={index} style={styles.tag} textStyle={styles.tagText}>
                 #{tag}
               </Chip>
@@ -161,7 +194,7 @@ export const HomeScreen = () => {
 
       {notes.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Icon name="note-text-outline" size={80} color="#D1D5DB" />
+          <MaterialCommunityIcons name="note-text-outline" size={80} color="#D1D5DB" />
           <Text style={styles.emptyText}>No notes yet</Text>
           <Text style={styles.emptySubtext}>
             Tap the + button to create your first note

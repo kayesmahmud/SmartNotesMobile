@@ -1,10 +1,10 @@
 import React, {useState, useEffect} from 'react';
 import {View, StyleSheet, ScrollView, Text, Alert} from 'react-native';
 import {Button, List, Card, ActivityIndicator} from 'react-native-paper';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import {DatabaseService} from '../database/DatabaseService';
-import {BackupHistory} from '../database/entities/BackupHistory.entity';
+import type {BackupHistory} from '../database/DatabaseService';
 
 export const BackupScreen = () => {
   const [backupHistory, setBackupHistory] = useState<BackupHistory[]>([]);

@@ -31,14 +31,14 @@ export interface FolderFormData {
   color: string;
 }
 
-export const PRIORITY_COLORS = {
+export const PRIORITY_COLORS: Record<PriorityLevel, string> = {
   urgent: '#EF4444',
   high: '#F97316',
   medium: '#EAB308',
   low: '#10B981',
 };
 
-export const NOTE_COLORS = {
+export const NOTE_COLORS: Record<NoteColor, string> = {
   blue: '#3B82F6',
   red: '#EF4444',
   green: '#10B981',
